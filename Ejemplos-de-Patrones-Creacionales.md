@@ -142,3 +142,133 @@ Simple component has been cloned. Yay!
 Component with back reference has been cloned. Yay!
 Component with back reference is linked to the clone. Yay!
 ```
+
+## Patrones Creacionales
+### SINGLETON
+
+Singleton es un patrón de diseño creacional que nos permite asegurarnos de que una clase tenga una única instancia, a la vez que proporciona un punto de acceso global a dicha instancia.
+
+**¿Cuándo se utiliza Singleton?**
+
+Utilizaremos el patrón Singleton cuando por alguna razón necesitemos que exista sólo una instancia (un objeto) de una determinada Clase.
+
+Dicha clase se creará de forma que tenga una propiedad estática y un constructor privado, así como un método público estático que será el encargado de crear la instancia (cuando no exista) y guardar una referencia a la misma en la propiedad estática (devolviendo ésta).
+
+**Aplicabilidad:**
+
+* Utiliza el patrón Singleton cuando una clase de tu programa tan solo deba tener una instancia disponible para todos los clientes; por ejemplo, un único objeto de base de datos compartido por distintas partes del programa.
+
+* Utiliza el patrón Singleton cuando necesites un control más estricto de las variables globales.
+
+**Cómo implementarlo:**
+
+1. Añade un campo estático privado a la clase para almacenar la instancia Singleton.
+
+2. Declara un método de creación estático público para obtener la instancia Singleton.
+
+3. Implementa una inicialización diferida dentro del método estático. Debe crear un nuevo objeto en su primera llamada y colocarlo dentro del campo estático. El método deberá devolver siempre esa instancia en todas las llamadas siguientes.
+
+4. Declara el constructor de clase como privado. El método estático de la clase seguirá siendo capaz de invocar al constructor, pero no a los otros objetos.
+
+5. Repasa el código cliente y sustituye todas las llamadas directas al constructor de la instancia Singleton por llamadas a su método de creación estático.
+
+**Implementación:**
+
+<a href="https://imgbb.com/"><img src="https://i.ibb.co/xHTnLPQ/Implementacion-Singleton.png" alt="Implementacion-Singleton" border="0"></a>
+
+1. La clase Singleton declara el método estático `obtenerInstancia` que devuelve la misma instancia de su propia clase.
+
+El constructor del Singleton debe ocultarse del código cliente. La llamada al método `obtenerInstancia `debe ser la única manera de obtener el objeto de Singleton.
+
+**Ejemplo:**
+
+**index.php**
+
+```
+<?php
+
+namespace RefactoringGuru\Singleton\Conceptual;
+
+/**
+ * La clase Singleton define el método `GetInstance` que sirve 
+ * como alternativa al constructor y permite a los clientes acceder a 
+ * la misma instancia de esta clase una y otra vez.
+ */
+class Singleton
+{
+    /**
+     * La instancia de Singleton se almacena en un campo estático. Este campo es una matriz, 
+     * porque permitiremos que nuestro Singleton tenga subclases. Cada elemento de esta matriz será una 
+     * instancia de una subclase de Singleton específica. Verás cómo funciona esto en un momento.
+     */
+    private static $instances = [];
+
+    /**
+     * El constructor de Singleton siempre debe ser privado para evitar llamadas de 
+     * construcción directas con el operador `new`.
+     */
+    protected function __construct() { }
+
+    /**
+     * El Singleton no deben ser clonables.
+     */
+    protected function __clone() { }
+
+    /**
+     * El Singleton no deben poder restaurarse a partir de cadenas.
+     */
+    public function __wakeup()
+    {
+        throw new \Exception("Cannot unserialize a singleton.");
+    }
+
+    /**
+     * Este es el método estático que controla el acceso a la instancia de singleton. 
+     * En la primera ejecución, crea un objeto singleton y lo coloca en el campo estático. En ejecuciones 
+     * posteriores, devuelve el objeto existente del cliente almacenado en el campo estático.
+     *
+     * Esta implementación le permite crear una subclase de la clase Singleton 
+     * mientras mantiene solo una instancia de cada subclase.
+     */
+    public static function getInstance(): Singleton
+    {
+        $cls = static::class;
+        if (!isset(self::$instances[$cls])) {
+            self::$instances[$cls] = new static();
+        }
+
+        return self::$instances[$cls];
+    }
+
+    /**
+     * Finalmente, cualquier singleton debe definir alguna lógica empresarial, 
+     * que se puede ejecutar en su instancia.
+     */
+    public function someBusinessLogic()
+    {
+        // ...
+    }
+}
+
+/**
+ * El código de cliente.
+ */
+function clientCode()
+{
+    $s1 = Singleton::getInstance();
+    $s2 = Singleton::getInstance();
+    if ($s1 === $s2) {
+        echo "Singleton works, both variables contain the same instance.";
+    } else {
+        echo "Singleton failed, variables contain different instances.";
+    }
+}
+
+clientCode();
+```
+
+**Output.txt**
+
+```
+Singleton works, both variables contain the same instance.
+```

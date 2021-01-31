@@ -1,3 +1,0 @@
-
-## Patrones Creacionales
-### PROTOTYPE

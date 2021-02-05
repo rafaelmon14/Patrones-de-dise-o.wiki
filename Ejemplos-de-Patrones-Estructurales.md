@@ -165,7 +165,7 @@ Client: Now I've got a decorated component:
 RESULT: ConcreteDecoratorB(ConcreteDecoratorA(ConcreteComponent))
 ```
 
-## PATRONES ESTRUCTURALES
+## Patrones Estructurales
 
 ### FLYWEIGHT
 

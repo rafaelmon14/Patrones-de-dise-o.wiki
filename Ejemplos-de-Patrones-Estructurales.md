@@ -48,121 +48,110 @@ Necesitamos extender la funcionalidad de un objeto en tiempo de ejecución e inc
 
 **Ejemplo:**
 
-**index.php**
+**main.py**
 
 ```
-<?php
+class Component():
+    """
+    La interfaz del componente base define las operaciones que los decoradores pueden modificar.
+    """
 
-namespace RefactoringGuru\Decorator\Conceptual;
+    def operation(self) -> str:
+        pass
 
-/**
- * La interfaz del componente base define las operaciones 
- *que los decoradores pueden modificar.
- */
-interface Component
-{
-    public function operation(): string;
-}
 
-/**
- * Los componentes concretos proporcionan implementaciones predeterminadas de las operaciones. 
- *Puede haber varias variaciones de estas clases.
- */
-class ConcreteComponent implements Component
-{
-    public function operation(): string
-    {
-        return "ConcreteComponent";
-    }
-}
+class ConcreteComponent(Component):
 
-/**
- * La clase base Decorator sigue la misma interfaz que los otros componentes.
- * El propósito principal de esta clase es definir la interfaz de envoltura para todos los 
- * decoradores de concreto. La implementación predeterminada del código de empaquetado 
- * puede incluir un campo para almacenar un componente empaquetado y los medios para inicializarlo.
- */
-class Decorator implements Component
-{
-    /**
-     * @var Component
-     */
-    protected $component;
+    """
+    Los componentes concretos proporcionan implementaciones predeterminadas de las operaciones. 
+    Puede haber varias variaciones de estas clases.
+    """
 
-    public function __construct(Component $component)
-    {
-        $this->component = $component;
-    }
+    def operation(self) -> str:
+        return "ConcreteComponent"
 
-    /**
-     * El decorador delega todo el trabajo al componente envuelto.
-     */
-    public function operation(): string
-    {
-        return $this->component->operation();
-    }
-}
 
-/**
- * Los decoradores de hormigón llaman al objeto envuelto y alteran su resultado de alguna manera.
- */
-class ConcreteDecoratorA extends Decorator
-{
-    /**
-     * Los decoradores pueden llamar a la implementación principal de la operación, en lugar de 
-     * llamar directamente al objeto envuelto. Este enfoque simplifica la extensión de las 
-     * clases de decoradores.
-     */
-    public function operation(): string
-    {
-        return "ConcreteDecoratorA(" . parent::operation() . ")";
-    }
-}
+class Decorator(Component):
 
-/**
- * Los decoradores pueden ejecutar su comportamiento antes o después de 
- * la llamada a un objeto envuelto.
- */
-class ConcreteDecoratorB extends Decorator
-{
-    public function operation(): string
-    {
-        return "ConcreteDecoratorB(" . parent::operation() . ")";
-    }
-}
+    """
+    La clase base Decorator sigue la misma interfaz que los otros componentes. El propósito principal de 
+    esta clase es definir la interfaz de envoltura para todos los decoradores de concreto. La implementación 
+    predeterminada del código de empaquetado puede incluir un campo para almacenar un componente empaquetado y los 
+    medios para inicializarlo.
+    """
 
-/**
- * El código del cliente funciona con todos los objetos que utilizan la interfaz del componente. 
- * De esta manera, puede permanecer independiente de las clases concretas de componentes 
- * con los que trabaja.
- */
-function clientCode(Component $component)
-{
-    // ...
+    _component: Component = None
 
-    echo "RESULT: " . $component->operation();
+    def __init__(self, component: Component) -> None:
+        self._component = component
 
-    // ...
-}
+    @property
+    def component(self) -> str:
 
-/**
- * De esta manera, el código del cliente puede admitir ambos componentes simples ...
- */
-$simple = new ConcreteComponent();
-echo "Client: I've got a simple component:\n";
-clientCode($simple);
-echo "\n\n";
+        """
+        El decorador delega todo el trabajo al componente envuelto.
+        """
 
-/**
- * ... Así como los decorados.
- *
- * Tenga en cuenta cómo los decoradores pueden envolver no solo componentes simples sino 
- * también a los demás decoradores.
- */
-$decorator1 = new ConcreteDecoratorA($simple);
-$decorator2 = new ConcreteDecoratorB($decorator1);
-echo "Client: Now I've got a decorated component:\n";
-clientCode($decorator2);
+        return self._component
+
+    def operation(self) -> str:
+        return self._component.operation()
+
+
+class ConcreteDecoratorA(Decorator):
+
+    """
+   Los decoradores de hormigón llaman al objeto envuelto y alteran su resultado de alguna manera.
+    """
+
+    def operation(self) -> str:
+
+        """
+        Los decoradores pueden llamar a la implementación principal de la operación, en lugar de llamar 
+        directamente al objeto envuelto. Este enfoque simplifica la extensión de las clases de decoradores.
+        """
+        return f"ConcreteDecoratorA({self.component.operation()})"
+
+
+class ConcreteDecoratorB(Decorator):
+
+    """
+    Los decoradores pueden ejecutar su comportamiento antes o después de la llamada a un objeto envuelto.
+    """
+
+    def operation(self) -> str:
+        return f"ConcreteDecoratorB({self.component.operation()})"
+
+
+def client_code(component: Component) -> None:
+    """
+    El código del cliente funciona con todos los objetos que utilizan la interfaz del componente. 
+    De esta manera, puede permanecer independiente de las clases concretas de componentes con los que trabaja.
+    """
+
+    # ...
+
+    print(f"RESULT: {component.operation()}", end="")
+
+    # ...
+
+
+if __name__ == "__main__":
+    # De esta manera, el código del cliente puede admitir ambos componentes simples...
+    simple = ConcreteComponent()
+    print("Client: I've got a simple component:")
+    client_code(simple)
+    print("\n")
+
+    # ... Así como los decorados.
+    #
+    # Tenga en cuenta cómo los decoradores pueden envolver no solo componentes simples sino 
+    # también a los demás decoradores.
+
+    decorator1 = ConcreteDecoratorA(simple)
+    decorator2 = ConcreteDecoratorB(decorator1)
+    print("Client: Now I've got a decorated component:")
+    client_code(decorator2)
 
 ```
 
@@ -221,3 +210,137 @@ El patrón Flyweight es simplemente una optimización. **Antes de aplicarlo, ase
 
 **Ejemplo:**
 
+**main.py**
+
+```
+import json
+from typing import Dict
+
+
+class Flyweight():
+    """
+    Flyweight almacena una parte común del estado (también llamada estado intrínseco) que pertenece 
+    a múltiples entidades comerciales reales. Flyweight acepta el resto del estado (estado extrínseco, 
+    único para cada entidad) a través de sus parámetros de método.
+    """
+
+    def __init__(self, shared_state: str) -> None:
+        self._shared_state = shared_state
+
+    def operation(self, unique_state: str) -> None:
+        s = json.dumps(self._shared_state)
+        u = json.dumps(unique_state)
+        print(f"Flyweight: Visualización compartida ({s}) estado único ({u}).", end="")
+
+
+class FlyweightFactory():
+    """
+    Flyweight Factory crea y gestiona los objetos Flyweight. Asegura que los pesos mosca se compartan 
+    correctamente. Cuando el cliente solicita un peso mosca, la fábrica devuelve una instancia 
+    existente o crea una nueva, si aún no existe.
+    """
+
+    _flyweights: Dict[str, Flyweight] = {}
+
+    def __init__(self, initial_flyweights: Dict) -> None:
+        for state in initial_flyweights:
+            self._flyweights[self.get_key(state)] = Flyweight(state)
+
+    def get_key(self, state: Dict) -> str:
+
+        """
+        Devuelve un hash de cadena Flyweight para un estado determinado.
+        """
+
+        return "_".join(sorted(state))
+
+    def get_flyweight(self, shared_state: Dict) -> Flyweight:
+
+        """
+        Devuelve un peso mosca existente con un estado determinado o crea uno nuevo.
+        """
+
+        key = self.get_key(shared_state)
+
+        if not self._flyweights.get(key):
+            print("FlyweightFactory: No puedo encontrar un flyweight, creando uno nuevo.")
+            self._flyweights[key] = Flyweight(shared_state)
+        else:
+            print("FlyweightFactory: Reutilizando el flyweight existente.")
+
+        return self._flyweights[key]
+
+    def list_flyweights(self) -> None:
+        count = len(self._flyweights)
+        print(f"FlyweightFactory: Tengo {count} flyweights:")
+        print("\n".join(map(str, self._flyweights.keys())), end="")
+
+
+def add_car_to_police_database(
+    factory: FlyweightFactory, plates: str, owner: str,
+    brand: str, model: str, color: str
+) -> None:
+    print("\n\nClient: Agregando un automóvil a la base de datos.")
+    flyweight = factory.get_flyweight([brand, model, color])
+
+    # El código del cliente almacena o calcula el estado extrínseco y lo pasa a los métodos de flyweight.
+
+    flyweight.operation([plates, owner])
+
+
+if __name__ == "__main__":
+
+    """
+    El código del cliente generalmente crea un montón de flyweights precargados en la etapa 
+    de inicialización de la aplicación.
+    """
+
+    factory = FlyweightFactory([
+        ["Chevrolet", "Camaro2018", "pink"],
+        ["Mercedes Benz", "C300", "black"],
+        ["Mercedes Benz", "C500", "red"],
+        ["BMW", "M5", "red"],
+        ["BMW", "X6", "white"],
+    ])
+
+    factory.list_flyweights()
+
+    add_car_to_police_database(
+        factory, "CL234IR", "James Doe", "BMW", "M5", "red")
+
+    add_car_to_police_database(
+        factory, "CL234IR", "James Doe", "BMW", "X1", "red")
+
+    print("\n")
+
+    factory.list_flyweights()
+
+```
+
+**Output.txt**
+
+```
+FlyweightFactory: Tengo 5 flyweights:
+Camaro2018_Chevrolet_pink
+C300_Mercedes Benz_black
+C500_Mercedes Benz_red
+BMW_M5_red
+BMW_X6_white
+
+Client: Agregando un automóvil a la base de datos.
+FlyweightFactory: Reutilizando el flyweight existente.
+Flyweight: Visualización compartida (["BMW", "M5", "red"]) estado único (["CL234IR", "James Doe"]).
+
+Client: Agregando un automóvil a la base de datos.
+FlyweightFactory: No puedo encontrar un flyweight, creando uno nuevo.
+Flyweight: Visualización compartida (["BMW", "X1", "red"]) estado único (["CL234IR", "James Doe"]).
+
+FlyweightFactory: Tengo 6 flyweights:
+Camaro2018_Chevrolet_pink
+C300_Mercedes Benz_black
+C500_Mercedes Benz_red
+BMW_M5_red
+BMW_X6_white
+BMW_X1_red
+
+```

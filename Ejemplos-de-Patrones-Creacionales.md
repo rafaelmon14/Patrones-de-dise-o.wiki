@@ -1,5 +1,6 @@
 # EJEMPLOS DE PATRONES DE DISEÑO
 ## Patrones Creacionales
+
 ### PROTOTYPE
 Tiene como objetivo crear a partir de un modelo. Especificar el tipo de objetos que se crearán mediante una instancia prototípica, y crear nuevo objetos copiando este prototipo.
 

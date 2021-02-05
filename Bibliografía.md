@@ -8,3 +8,5 @@ Patrones de diseño / Design patterns. (2021). Retrieved 5 February 2021, from h
 
 ## Video explicativo
 
+https://youtu.be/4vfF0d97HOs
+

@@ -1,4 +1,3 @@
-# EJEMPLOS DE PATRONES DE DISEÑO
 ## Patrones de comportamiento
 
 ### COMMAND

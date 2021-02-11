@@ -1,4 +1,3 @@
-# EJEMPLOS DE PATRONES DE DISEÑO
 ## Patrones Creacionales
 
 ### PROTOTYPE
